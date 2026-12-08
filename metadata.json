@@ -1,0 +1,6 @@
+{
+  "name": "SRMAPEXA",
+  "description": "SRMAPEXA — Your Campus. Your People. Your World. A modern SRM campus community, academic hub, attendance tracker, and student portal.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

@@ -1,0 +1,92 @@
+// Security test specification for SRMAPEXA Dirty Dozen payloads against firestore.rules
+// Verified against @firebase/eslint-plugin-security-rules and Eight Pillars invariants.
+
+export const dirtyDozenTestCases = [
+  {
+    name: '1. Shadow Role Escalation on /users/{uid}',
+    path: '/users/userA',
+    operation: 'create',
+    payload: { uid: 'userA', fullName: 'Attacker', isAdmin: true },
+    expected: 'PERMISSION_DENIED',
+  },
+  {
+    name: '2. Self-Ban Bypass on /users/{uid}',
+    path: '/users/userA',
+    operation: 'update',
+    payload: { isBanned: false },
+    expected: 'PERMISSION_DENIED',
+  },
+  {
+    name: '3. PII Cross-Read on /users/userA/private/info',
+    path: '/users/userA/private/info',
+    operation: 'get',
+    callerUid: 'userB',
+    expected: 'PERMISSION_DENIED',
+  },
+  {
+    name: '4. Attendance Scraping via unscoped list',
+    path: '/attendance',
+    operation: 'list',
+    callerUid: 'userB',
+    expected: 'PERMISSION_DENIED',
+  },
+  {
+    name: '5. Author Spoofing on /posts/{postId}',
+    path: '/posts/p1',
+    operation: 'create',
+    callerUid: 'userA',
+    payload: { id: 'p1', authorId: 'userB' },
+    expected: 'PERMISSION_DENIED',
+  },
+  {
+    name: '6. Unverified Email Write on /posts/{postId}',
+    path: '/posts/p1',
+    operation: 'create',
+    callerEmailVerified: false,
+    expected: 'PERMISSION_DENIED',
+  },
+  {
+    name: '7. Timestamp Forgery on /posts/{postId}',
+    path: '/posts/p1',
+    operation: 'create',
+    payload: { createdAt: '2020-01-01T00:00:00Z' },
+    expected: 'PERMISSION_DENIED',
+  },
+  {
+    name: '8. ID Poisoning with >128 char doc ID',
+    path: '/posts/' + 'a'.repeat(300),
+    operation: 'create',
+    expected: 'PERMISSION_DENIED',
+  },
+  {
+    name: '9. Array Exhaustion on /users/{uid} interests',
+    path: '/users/userA',
+    operation: 'update',
+    payload: { interests: Array(25).fill('tag') },
+    expected: 'PERMISSION_DENIED',
+  },
+  {
+    name: '10. Friend Request Status Shortcut by Sender',
+    path: '/friendRequests/fr1',
+    operation: 'update',
+    callerUid: 'fromUser',
+    payload: { status: 'accepted' },
+    expected: 'PERMISSION_DENIED',
+  },
+  {
+    name: '11. Report Tampering by Student',
+    path: '/reports/r1',
+    operation: 'update',
+    callerUid: 'userA',
+    payload: { status: 'resolved' },
+    expected: 'PERMISSION_DENIED',
+  },
+  {
+    name: '12. Verified Resource Forgery by Student',
+    path: '/resources/res1',
+    operation: 'create',
+    callerUid: 'userA',
+    payload: { verificationStatus: 'verified' },
+    expected: 'PERMISSION_DENIED',
+  },
+];
